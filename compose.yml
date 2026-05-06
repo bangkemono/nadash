@@ -1,0 +1,36 @@
+services:
+  # The Front Door: TLS Termination
+  nginx-proxy:
+    image: nginx:alpine
+    ports:
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - waf-agent
+    networks:
+      - frontend
+
+  # The Intelligence: teletraffic_anomaly Toolkit
+  waf-agent:
+    build: ./waf_agent
+    environment:
+      - MODE=PRODUCTION # Switch to PRODUCTION after training
+      - TARGET_URL=http://svelte-app:5173
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    networks:
+      - frontend
+      - backend
+
+  # The Target: Svelte 5 Dashboard
+  svelte-app:
+    build: ./svelte_app
+    networks:
+      - backend
+
+networks:
+  frontend:
+  backend:

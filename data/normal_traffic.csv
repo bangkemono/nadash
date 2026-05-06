@@ -1,0 +1,8 @@
+payload,label
+"GET / HTTP/1.1",0
+"GET /index.php HTTP/1.1",0
+"POST /api/v1/status HTTP/1.1",0
+"GET /assets/style.css HTTP/1.1",0
+"GET /favicon.ico HTTP/1.1",0
+"GET /about.html HTTP/1.1",0
+"GET /users/profile HTTP/1.1",0
