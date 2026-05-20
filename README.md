@@ -15,7 +15,8 @@ Admin Browser ──> Dashboard (:80) ──> Backend API
                                      TimescaleDB
 ```
 
-- **WAF Agent**: FastAPI proxy that intercepts every request, sends it to the backend for analysis, and either blocks (403) or forwards to the upstream site.
+- **WAF Agent (public, port 8080)**: FastAPI proxy that intercepts every request, sends it to the backend for analysis, and either blocks (403) or forwards to the upstream site. This is the only port exposed to the internet.
+- **Upstream site (internal, port 8090)**: Your real application. Never exposed publicly — only reachable from the agent's network.
 - **Backend**: FastAPI server with ML-based anomaly detection (LSTM autoencoder + Isolation Forest), regex rules, bot detection, and rate limiting. All backed by TimescaleDB.
 - **Frontend**: SvelteKit dashboard with Chart.js analytics. Login with bcrypt. Admin only.
 - **Agent registration**: Agents discover their upstream URL from the backend at startup. No hardcoded upstream configuration needed.
@@ -229,5 +230,7 @@ Internet ──> Agent Machine (:8080) ──> Backend Server (WAF checking)
                                            │
                                            └──> Company Site (:8090, allowed traffic only)
 ```
+
+**Only the agent port (:8080) is exposed to the public.** The upstream port (:8090) is internal-only — the company site must not have a public route. If the upstream were publicly accessible, attackers would bypass the WAF entirely.
 
 Create the site via the dashboard with the upstream URL. Deploy the agent with just the API key — the agent pulls its upstream URL from the backend automatically.

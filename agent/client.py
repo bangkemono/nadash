@@ -72,12 +72,15 @@ def _resolve_upstream() -> str:
 
 
 async def _resolve_key() -> str:
+    if WAF_KEY:
+        _live_config["key"] = WAF_KEY
+        _save_config(_live_config)
+        return WAF_KEY
+
     cfg = _load_config()
     if cfg.get("key"):
         _live_config.update(cfg)
         return cfg["key"]
-
-    if WAF_KEY:
         _live_config["key"] = WAF_KEY
         _save_config(_live_config)
         return WAF_KEY
