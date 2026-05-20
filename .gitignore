@@ -1,5 +1,38 @@
-node_modules/*
-.venv/*
-venv/*
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Node / Frontend
+node_modules/
+.svelte-kit/
+build/
+dist/
+
+# ML artifacts
+models/*.keras
+models/*.pkl
+*.keras
+*.pkl
+
+# Training data
+data/*.csv
+*.csv
+
+# Environment & secrets
 .env
-env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Agent runtime
+/tmp/waf_agent_config.json
