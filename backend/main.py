@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import CORS_ORIGINS
 from db import init_pool, close_pool
 from ml import MLDetector
-from routers import sites, ingest, dashboard, history, export, modules
+from routers import sites, ingest, dashboard, history, export, modules, ipban
 
 
 @asynccontextmanager
@@ -35,6 +35,8 @@ app.include_router(dashboard.router)
 app.include_router(history.router)
 app.include_router(export.router)
 app.include_router(modules.router)
+app.include_router(ipban.router)
+app.include_router(ipban.flagged_router)
 
 
 @app.get("/api/health")

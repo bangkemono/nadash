@@ -88,9 +88,20 @@ CREATE INDEX IF NOT EXISTS idx_waf_logs_src_ip ON waf_logs (src_ip);
 CREATE INDEX IF NOT EXISTS idx_waf_logs_time_action ON waf_logs (time DESC, action);
 CREATE INDEX IF NOT EXISTS idx_history_time ON history (time DESC);
 
+CREATE TABLE IF NOT EXISTS ip_bans (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    ip TEXT NOT NULL UNIQUE,
+    list TEXT NOT NULL CHECK (list IN ('blacklist', 'whitelist')),
+    reason TEXT,
+    created_by TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ip_bans_ip ON ip_bans (ip);
+CREATE INDEX IF NOT EXISTS idx_ip_bans_list ON ip_bans (list);
+
 -- Alembic migration tracking
 CREATE TABLE IF NOT EXISTS alembic_version (version_num VARCHAR(32) PRIMARY KEY);
-INSERT INTO alembic_version (version_num) VALUES ('001') ON CONFLICT DO NOTHING;
+INSERT INTO alembic_version (version_num) VALUES ('003') ON CONFLICT DO NOTHING;
 
 -- Register Demo Site (dev convenience)
 INSERT INTO sites (name, target_ip, agent_api_key)

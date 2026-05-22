@@ -3,7 +3,7 @@
 	import { page } from '$app/stores';
 	import { fly } from 'svelte/transition';
 	import { setContext } from 'svelte';
-	import { History, House, Globe, User, Component } from 'lucide-svelte';
+	import { History, House, Globe, User, Component, ShieldBan } from 'lucide-svelte';
 	import SidebarItem from './sidebarItem.svelte';
 
 	let { children, data } = $props();
@@ -59,6 +59,9 @@
 							<User />
 						</SidebarItem>
 					{/if}
+					<SidebarItem {active} {lightMode} label="IP Bans" path="/ipbans">
+						<ShieldBan />
+					</SidebarItem>
 					<SidebarItem {active} {lightMode} label="Modules" path="/modules">
 						<Component />
 					</SidebarItem>

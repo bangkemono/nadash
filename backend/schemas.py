@@ -18,3 +18,16 @@ class IngestResponse(BaseModel):
     score: float
     rate_limited: bool = False
     location: dict | None = None
+
+class IpBanCreate(BaseModel):
+    ip: str = Field(min_length=7, max_length=45)
+    list: str = Field(pattern=r"^(blacklist|whitelist)$")
+    reason: str | None = None
+
+class IpBanResponse(BaseModel):
+    id: str
+    ip: str
+    list: str
+    reason: str | None = None
+    created_by: str | None = None
+    created_at: str
