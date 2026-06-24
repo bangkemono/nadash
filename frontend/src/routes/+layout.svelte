@@ -34,7 +34,7 @@
 				</div>
 				{#if active}
 					<div transition:fly={{ x: -10 }} class="flex flex-col whitespace-nowrap overflow-hidden">
-						<span class="font-bold tracking-tight text-lg leading-none">WAF DASH</span>
+						<span class="font-bold tracking-tight text-lg leading-none">NADASH</span>
 						<span class="text-[10px] text-blue-500 font-black uppercase">Secure Edge</span>
 					</div>
 				{/if}

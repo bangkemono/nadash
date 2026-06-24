@@ -74,6 +74,12 @@
 				]),
 				styles: { fontSize: 7, cellPadding: 2 },
 				headStyles: { fillColor: [41, 128, 185] },
+				didParseCell(data) {
+					if (data.section === 'body' && data.row.raw[7] === 'block') {
+						data.cell.styles.textColor = [185, 28, 28];
+						data.cell.styles.fillColor = [254, 202, 202];
+					}
+				},
 			});
 			doc.save(`waf_export_${Date.now()}.pdf`);
 		} catch { alert('Export failed.'); }

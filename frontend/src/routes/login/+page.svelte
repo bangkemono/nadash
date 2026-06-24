@@ -41,7 +41,7 @@
 							<circle cx="12" cy="12" r="3" class="fill-white/20 stroke-white" />
 						</svg>
 					</div>
-					<span class="text-xl font-bold text-white tracking-wide">WAF DASH</span>
+					<span class="text-xl font-bold text-white tracking-wide">NADASH</span>
 				</div>
 				<div class="relative z-10 space-y-4">
 					<h2 class="text-3xl font-bold text-white leading-tight">Secure Edge.<br/>Real-time Protection.</h2>

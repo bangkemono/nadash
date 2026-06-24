@@ -1,4 +1,10 @@
+from datetime import date
 from typing import Optional
+
+
+def _parse_date(value: str) -> date:
+    parts = value.split("-")
+    return date(int(parts[0]), int(parts[1]), int(parts[2]))
 
 
 def build_conditions(
@@ -11,12 +17,12 @@ def build_conditions(
     idx = 1
 
     if start:
-        conditions.append(f"time >= ${idx}::timestamp")
-        args.append(start)
+        conditions.append(f"time >= ${idx}::timestamptz")
+        args.append(_parse_date(start))
         idx += 1
     if end:
-        conditions.append(f"time <= ${idx}::timestamp")
-        args.append(end)
+        conditions.append(f"time <= ${idx}::timestamptz")
+        args.append(_parse_date(end))
         idx += 1
     if action:
         conditions.append(f"action = ${idx}")
