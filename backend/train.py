@@ -4,10 +4,11 @@ Train the full WAF detection pipeline:
   Autoencoder (LSTM or GRU) + Classifier (Isolation Forest or One-Class SVM)
 
 Usage:
-  python train.py                  # LSTM + IForest (default)
-  python train.py gru              # GRU + IForest
-  python train.py lstm ocsvm       # LSTM + OneClassSVM
-  python train.py gru ocsvm        # GRU + OneClassSVM
+  python train.py                          # default: honeypot (113 samples), LSTM+IF
+  python train.py --dataset csic           # CSIC 2010 (36000 samples), LSTM+IF
+  python train.py gru                      # GRU+IF on honeypot
+  python train.py --dataset csic gru       # GRU+IF on CSIC 2010
+  python train.py --dataset csic lstm ocsvm
 """
 
 import os, argparse
@@ -24,9 +25,13 @@ from sklearn.ensemble import IsolationForest
 from sklearn.svm import OneClassSVM
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-DATA_PATH = os.path.join(BASE, 'tests', 'data', 'real_traffic.csv')
 MODELS_DIR = os.path.join(BASE, 'models')
 MAX_LEN = 50
+
+DATASETS = {
+    'honeypot': os.path.join(BASE, 'tests', 'data', 'real_traffic.csv'),
+    'csic':     os.path.join(BASE, 'tests', 'data', 'csic_normal.csv'),
+}
 
 
 def build_autoencoder(vocab_size, cell_type):
@@ -47,16 +52,22 @@ def build_autoencoder(vocab_size, cell_type):
 
 def main():
     parser = argparse.ArgumentParser(description='Train WAF ML pipeline')
+    parser.add_argument('--dataset', default='csic', choices=['honeypot', 'csic'],
+                        help='Training dataset (default: csic)')
     parser.add_argument('ae', nargs='?', default='lstm', choices=['lstm', 'gru'])
     parser.add_argument('clf', nargs='?', default='iforest', choices=['iforest', 'ocsvm'])
     args = parser.parse_args()
 
-    print(f"Training pipeline: {args.ae.upper()} AE + {args.clf.upper()}")
-    print(f"Data: {DATA_PATH}")
+    data_path = DATASETS[args.dataset]
+    suffix = f'{args.dataset}_{args.ae}_{args.clf}'
+
+    print(f"Dataset   : {args.dataset} ({data_path})")
+    print(f"Pipeline  : {args.ae.upper()} AE + {args.clf.upper()}")
+    print(f"Artifacts : models/*_{suffix}.*")
 
     # 1. Load & preprocess
     print("\n[1/5] Loading and preprocessing data...")
-    df = pd.read_csv(DATA_PATH)
+    df = pd.read_csv(data_path)
     requests = df['payload'].tolist()
     tokenizer = Tokenizer(char_level=True, lower=True)
     tokenizer.fit_on_texts(requests)
@@ -71,7 +82,7 @@ def main():
     y_train = np.expand_dims(X_train, -1)
     ae_model.fit(X_train, y_train, epochs=50, batch_size=2, verbose=2)
 
-    ae_path = os.path.join(MODELS_DIR, f'{args.ae}_autoencoder.keras')
+    ae_path = os.path.join(MODELS_DIR, f'{args.ae}_autoencoder_{suffix}.keras')
     ae_model.save(ae_path)
     print(f"  Saved: {ae_path}")
 
@@ -88,13 +99,13 @@ def main():
         clf = OneClassSVM(kernel='rbf', gamma='scale', nu=0.15)
     clf.fit(features)
 
-    clf_path = os.path.join(MODELS_DIR, f'waf_{args.clf}.pkl')
+    clf_path = os.path.join(MODELS_DIR, f'waf_{args.clf}_{suffix}.pkl')
     joblib.dump(clf, clf_path)
     print(f"  Saved: {clf_path}")
 
     # 5. Save tokenizer
     print("\n[5/5] Saving tokenizer...")
-    tok_path = os.path.join(MODELS_DIR, 'waf_tokenizer.pkl')
+    tok_path = os.path.join(MODELS_DIR, f'waf_tokenizer_{suffix}.pkl')
     joblib.dump(tokenizer, tok_path)
     print(f"  Saved: {tok_path}")
 
@@ -102,7 +113,8 @@ def main():
     preds = clf.predict(features)
     normal_rate = (np.sum(preds == 1) / len(preds)) * 100
     print(f"\n  Training data classified as normal: {normal_rate:.1f}%")
-    print("\nDone. Restart the backend to pick up the new models.")
+    print(f"\nDone. Artifacts: {suffix}")
+    print("Restart backend after copying models to production names or update .env.")
 
 
 if __name__ == '__main__':

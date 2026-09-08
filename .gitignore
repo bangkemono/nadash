@@ -36,3 +36,4 @@ Thumbs.db
 
 # Agent runtime
 /tmp/waf_agent_config.json
+.aider*
